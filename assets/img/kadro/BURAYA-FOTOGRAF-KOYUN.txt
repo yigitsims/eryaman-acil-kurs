@@ -1,0 +1,1 @@
+Öğretmen fotoğraflarını buraya koyun (örn. matematik.jpg) ve index.html'deki kadro kartlarına <img> olarak ekleyin.

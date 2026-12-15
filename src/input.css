@@ -1,0 +1,187 @@
+/* =========================================================
+   Eryaman Acil Kurs — Kaynak CSS
+   Bu dosya Tailwind ile derlenerek css/style.css üretir.
+   Derleme:  npm install  →  npm run build   (izleme için: npm run dev)
+   ========================================================= */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- 1. Akışkan Tipografi ---------- */
+@layer components {
+    .hero-title {
+        font-size: clamp(2rem, 3.8vw, 3.1rem);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+    }
+    .hero-subtitle {
+        font-size: clamp(1rem, 1.25vw, 1.125rem);
+        line-height: 1.65;
+        max-width: 58ch;
+    }
+    .section-title {
+        font-size: clamp(1.65rem, 2.6vw, 2.25rem);
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+    }
+    .section-lead {
+        font-size: clamp(0.975rem, 1.1vw, 1.0625rem);
+        line-height: 1.6;
+        max-width: 62ch;
+    }
+    .card-title {
+        font-size: clamp(1.125rem, 1.3vw, 1.25rem);
+        line-height: 1.3;
+        letter-spacing: -0.015em;
+    }
+    .card-body {
+        font-size: 0.925rem;
+        line-height: 1.6;
+    }
+}
+
+/* ---------- 2. Genel ---------- */
+@layer base {
+    html { scroll-padding-top: 6rem; }
+    section[id] { scroll-margin-top: 5.5rem; }
+}
+
+@layer components {
+    .skip-link {
+        @apply sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-carbon-900 focus:text-sun-400 focus:font-extrabold;
+    }
+    .nav-link {
+        @apply relative transition-colors hover:text-carbon-700;
+    }
+    .nav-link::after {
+        content: "";
+        @apply absolute left-0 -bottom-1 h-[2px] w-0 bg-carbon-900 transition-all duration-200;
+    }
+    .nav-link:hover::after,
+    .nav-link.is-active::after { @apply w-full; }
+
+    /* Yukarı çık butonu */
+    .back-to-top {
+        @apply fixed bottom-5 left-5 z-50 w-12 h-12 rounded-2xl bg-carbon-900 text-sun-400 shadow-xl border border-sun-400/30
+               flex items-center justify-center opacity-0 pointer-events-none translate-y-3 transition-all duration-300 hover:bg-carbon-800;
+    }
+    .back-to-top.is-visible { @apply opacity-100 pointer-events-auto translate-y-0; }
+
+    /* Kaydırınca beliren animasyon */
+    .reveal { @apply opacity-0 translate-y-6 transition-all duration-700 ease-out; }
+    .reveal.is-visible { @apply opacity-100 translate-y-0; }
+
+    /* ---------- 3. Kayıt süreci ---------- */
+    .step-no {
+        @apply absolute top-5 right-6 font-display font-extrabold text-4xl text-carbon-900/10 select-none;
+    }
+    .step-no-light { @apply text-sun-400/25; }
+
+    /* ---------- 4. Başarılar (sayılar) ---------- */
+    .success-stat {
+        @apply p-6 sm:p-8 rounded-3xl bg-white/90 backdrop-blur border border-carbon-900/10 shadow-soft text-center hover:-translate-y-1 transition-all;
+    }
+    .success-stat-dark { @apply bg-carbon-900 border-carbon-800; }
+    .success-num {
+        @apply font-display font-extrabold text-5xl sm:text-6xl text-carbon-950 leading-none;
+    }
+    .success-stat-dark .success-num { @apply text-sun-400; }
+    .success-label { @apply mt-3 text-[0.9rem] font-bold text-carbon-800; }
+    .success-stat-dark .success-label { @apply text-slate-200; }
+
+    /* ---------- 7. Galeri ---------- */
+    .gallery-grid {
+        @apply grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4;
+    }
+    .gallery-item {
+        @apply relative overflow-hidden rounded-2xl cursor-zoom-in border-2 border-sun-400/40 bg-carbon-900 aspect-[3/4] shadow-lg;
+    }
+    .gallery-item img {
+        @apply absolute inset-0 w-full h-full object-cover transition-transform duration-500;
+    }
+    .gallery-item:hover img { @apply scale-105; }
+    .gallery-item::after {
+        content: "";
+        @apply absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-carbon-950/85 to-transparent pointer-events-none;
+    }
+    .gallery-item figcaption {
+        @apply absolute left-2.5 right-2.5 bottom-2.5 z-10 text-sun-400 text-[0.78rem] font-extrabold leading-tight;
+    }
+    .lightbox {
+        @apply fixed inset-0 z-[90] bg-carbon-950/90 backdrop-blur-sm flex-col items-center justify-center p-6;
+    }
+    .lightbox:not(.hidden) { @apply flex; }
+    .lightbox img { @apply max-h-[78vh] max-w-full rounded-2xl shadow-2xl border-2 border-sun-400; }
+    .lightbox p { @apply mt-4 text-sun-400 font-extrabold; }
+    .lightbox-close {
+        @apply absolute top-5 right-5 w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xl;
+    }
+
+    /* ---------- 8. Bursluluk & Duyurular ---------- */
+    .burs-pattern {
+        background-image: radial-gradient(#FFE600 1.5px, transparent 1.5px);
+        background-size: 22px 22px;
+    }
+    .news-card {
+        @apply bg-sun-50 rounded-3xl border-2 border-sun-200 hover:border-sun-400 hover:shadow-soft overflow-hidden transition-all flex flex-col;
+    }
+    .news-top { @apply h-28 flex items-center justify-center text-4xl; }
+    .news-meta { @apply flex items-center gap-2.5 text-[0.78rem] font-bold text-carbon-600; }
+    .news-chip { @apply px-2 py-0.5 rounded-md bg-carbon-900 text-sun-400 font-extrabold; }
+    .news-more {
+        @apply mt-4 inline-flex items-center gap-1.5 font-extrabold text-[0.875rem] text-carbon-950 hover:text-gold-600 transition-colors;
+    }
+    .news-modal {
+        @apply w-[min(92vw,520px)] rounded-3xl p-7 border-2 border-sun-400 shadow-2xl text-carbon-900;
+    }
+    .news-modal::backdrop { @apply bg-carbon-950/70 backdrop-blur-sm; }
+    .news-modal h3 { @apply font-display font-extrabold text-xl text-carbon-950 mb-4; }
+    .news-modal ul { @apply space-y-2 mb-4 text-[0.92rem]; }
+    .news-modal li { @apply p-2.5 rounded-xl bg-sun-50 border border-sun-200; }
+    .news-modal p { @apply card-body text-carbon-700; }
+    .news-modal button {
+        @apply mt-5 w-full py-3 rounded-xl bg-carbon-900 hover:bg-carbon-800 text-sun-400 font-extrabold;
+    }
+
+    /* ---------- 9. Form ---------- */
+    .contact-pref {
+        @apply inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/80 border border-carbon-900/15 text-[0.82rem] font-bold cursor-pointer transition-all;
+    }
+    .contact-pref input { @apply accent-carbon-900; }
+    .contact-pref:has(input:checked) { @apply bg-carbon-900 text-sun-400 border-carbon-900; }
+    .social-btn {
+        @apply w-9 h-9 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-300 hover:bg-sun-400 hover:text-carbon-950 transition-colors;
+    }
+}
+
+/* Hareket azaltma tercihine saygı */
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+}
+
+
+/* ===== Giriş Pop-up'ı: Bursluluk Sınavı Afişi ===== */
+.burs-popup { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 1rem; opacity: 0; transition: opacity .25s ease; }
+.burs-popup[hidden] { display: none; }
+.burs-popup.is-open { opacity: 1; }
+.burs-popup__backdrop { position: absolute; inset: 0; background: rgba(10, 10, 12, .78); backdrop-filter: blur(3px); }
+.burs-popup__box { position: relative; width: 100%; max-width: 440px; max-height: calc(100vh - 2rem); display: flex; flex-direction: column; background: #111114; border: 2px solid #facc15; border-radius: 1.25rem; box-shadow: 0 25px 60px rgba(0,0,0,.5), 0 0 40px rgba(250,204,21,.25); overflow: hidden; transform: translateY(16px) scale(.97); transition: transform .3s ease; }
+.burs-popup.is-open .burs-popup__box { transform: none; }
+.burs-popup__img { display: block; width: 100%; height: auto; max-height: calc(100vh - 9rem); object-fit: contain; background: #facc15; }
+.burs-popup__close { position: absolute; top: .6rem; right: .6rem; z-index: 2; width: 2.4rem; height: 2.4rem; border-radius: 999px; border: 2px solid #fff; background: #111114; color: #fff; font-size: 1.1rem; cursor: pointer; display: grid; place-items: center; transition: transform .2s, background .2s; }
+.burs-popup__close:hover { background: #facc15; color: #111114; transform: rotate(90deg); }
+.burs-popup__fallback { display: none; padding: 2.5rem 1.5rem 1.5rem; text-align: center; color: #111114; background: #facc15; }
+.burs-popup.no-img .burs-popup__img { display: none; }
+.burs-popup.no-img .burs-popup__fallback { display: block; }
+.burs-popup__tag { display: inline-flex; gap: .4rem; align-items: center; padding: .3rem .7rem; border-radius: .5rem; background: #111114; color: #facc15; font-weight: 800; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; }
+.burs-popup__fallback h3 { margin: .9rem 0 .4rem; font-size: 2rem; font-weight: 900; line-height: 1.1; }
+.burs-popup__date { font-weight: 800; font-size: 1.05rem; margin-bottom: .6rem; }
+.burs-popup__actions { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding: .8rem; background: #111114; }
+.burs-popup__btn { display: flex; align-items: center; justify-content: center; gap: .45rem; padding: .8rem .6rem; border-radius: .8rem; font-weight: 800; font-size: .9rem; text-align: center; transition: transform .2s, filter .2s; }
+.burs-popup__btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.burs-popup__btn--wa { background: #22c55e; color: #fff; }
+.burs-popup__btn--wa i { font-size: 1.25rem; }
+.burs-popup__btn--form { background: #facc15; color: #111114; }
+@media (max-width: 380px) { .burs-popup__actions { grid-template-columns: 1fr; } }

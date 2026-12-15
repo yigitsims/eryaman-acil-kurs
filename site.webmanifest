@@ -1,0 +1,9 @@
+{
+  "name": "Eryaman Acil Kurs",
+  "short_name": "Acil Kurs",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FEFCE8",
+  "theme_color": "#FFE600",
+  "icons": [{ "src": "assets/img/logo.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

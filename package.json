@@ -1,0 +1,13 @@
+{
+  "name": "eryaman-acil-kurs",
+  "version": "2.0.0",
+  "description": "Eryaman Acil Kurs web sitesi",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -c tailwind.config.js -i src/input.css -o css/style.css",
+    "dev": "tailwindcss -c tailwind.config.js -i src/input.css -o css/style.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}
