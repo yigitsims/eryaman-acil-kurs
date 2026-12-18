@@ -9,7 +9,8 @@
 
 const KURUM = {
     telefon: '03122811005',
-    formEmail: 'acilkursinfo@gmail.com',  // Ön kayıt formlarının geleceği e-posta adresi
+    formEmail: 'acilkursinfo@gmail.com',  // Ön kayıt formlarının geleceği e-posta adresi (bilgi amaçlı)
+    web3formsKey: '',                      // web3forms.com'dan bu e-postaya gelen Access Key
     whatsapp: '905468177112',   // WhatsApp hattı farklıysa burayı değiştirin (ülke kodu ile, başında + olmadan)
     acilis: 9,                  // 09:00
     kapanis: 22,                // 22:00
@@ -167,10 +168,9 @@ faqItems.forEach(item => {
 });
 
 /* ---------- 5. Ön Kayıt Formu ----------
-   Başvurular FormSubmit (formsubmit.co) üzerinden KURUM.formEmail adresine e-posta olarak gelir.
-   İLK KURULUM: Site yayına girdikten sonra formu bir kez doldurun; FormSubmit bu adrese
-   bir onay (Activate) e-postası gönderir. O e-postadaki butona tıkladıktan sonra
-   tüm başvurular otomatik olarak gelmeye başlar. */
+   Başvurular Web3Forms (web3forms.com) üzerinden acilkursinfo@gmail.com adresine e-posta olarak gelir.
+   Access Key, web3forms.com'da bu e-posta adresi girilerek alınır ve yukarıdaki KURUM.web3formsKey'e yazılır.
+   Sunucu 15 saniye içinde yanıt vermezse ziyaretçiye WhatsApp / telefon seçeneği gösterilir. */
 const leadForm = $('#lead-form');
 const formSuccess = $('#form-success');
 const submitBtn = $('button[type="submit"]', leadForm);
@@ -192,27 +192,33 @@ leadForm.addEventListener('submit', async e => {
     submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gönderiliyor...';
 
     let sent = false;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
     try {
-        const res = await fetch(`https://formsubmit.co/ajax/${KURUM.formEmail}`, {
+        if (!KURUM.web3formsKey) throw new Error('Web3Forms anahtarı girilmemiş');
+        const res = await fetch('https://api.web3forms.com/submit', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify({
+                access_key: KURUM.web3formsKey,
+                subject: `Yeni Ön Kayıt: ${name} – ${program}`,
+                from_name: 'Eryaman Acil Kurs Web Sitesi',
+                botcheck: honey,
                 'Ad Soyad': name,
                 'Program': program,
                 'Telefon': phone,
                 'İletişim Tercihi': pref,
                 'Mesaj': note || '-',
                 'KVKK Onayı': 'Evet',
-                _subject: `Yeni Ön Kayıt: ${name} – ${program}`,
-                _template: 'table',
-                _captcha: 'false',
-                _honey: honey,
             }),
+            signal: ctrl.signal,
         });
         const data = await res.json().catch(() => ({}));
-        sent = res.ok && String(data.success) !== 'false';
+        sent = res.ok && data.success === true;
     } catch (err) {
         sent = false;
+    } finally {
+        clearTimeout(timer);
     }
 
     submitBtn.disabled = false;
