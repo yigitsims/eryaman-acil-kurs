@@ -9,6 +9,7 @@
 
 const KURUM = {
     telefon: '03122811005',
+    formEmail: 'acilkursinfo@gmail.com',  // Ön kayıt formlarının geleceği e-posta adresi
     whatsapp: '905468177112',   // WhatsApp hattı farklıysa burayı değiştirin (ülke kodu ile, başında + olmadan)
     acilis: 9,                  // 09:00
     kapanis: 22,                // 22:00
@@ -166,29 +167,69 @@ faqItems.forEach(item => {
 });
 
 /* ---------- 5. Ön Kayıt Formu ----------
-   NOT: Bu form şu an bilgileri bir sunucuya GÖNDERMEZ, sadece onay mesajı gösterir
-   ve WhatsApp ile gönderme bağlantısı hazırlar. Gerçek gönderim için Formspree,
-   Google Forms ya da kendi backend adresinizi kullanın (README'ye bakın). */
+   Başvurular FormSubmit (formsubmit.co) üzerinden KURUM.formEmail adresine e-posta olarak gelir.
+   İLK KURULUM: Site yayına girdikten sonra formu bir kez doldurun; FormSubmit bu adrese
+   bir onay (Activate) e-postası gönderir. O e-postadaki butona tıkladıktan sonra
+   tüm başvurular otomatik olarak gelmeye başlar. */
 const leadForm = $('#lead-form');
 const formSuccess = $('#form-success');
+const submitBtn = $('button[type="submit"]', leadForm);
+const submitBtnHTML = submitBtn.innerHTML;
 
-leadForm.addEventListener('submit', e => {
+leadForm.addEventListener('submit', async e => {
     e.preventDefault();
     const name = $('#student-name').value.trim();
     const program = $('#program-select').value;
     const phone = $('#phone-input').value.trim();
     const note = $('#note-input').value.trim();
     const pref = ($('input[name="contact-pref"]:checked') || {}).value || 'Telefon';
-
-    $('#success-detail').textContent =
-        `Sayın ${name}, "${program}" başvurunuz alınmıştır. Eğitim koordinatörümüz ${phone} numarasından (${pref}) en kısa sürede dönüş yapacaktır.`;
+    const honey = ($('#form-honey') || {}).value || '';
 
     const msg = `Merhaba, Eryaman Acil Kurs ön kayıt talebi:\n• Ad Soyad: ${name}\n• Program: ${program}\n• Telefon: ${phone}\n• İletişim tercihi: ${pref}` + (note ? `\n• Not: ${note}` : '');
     $('#success-wa').href = `https://wa.me/${KURUM.whatsapp}?text=${encodeURIComponent(msg)}`;
 
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Gönderiliyor...';
+
+    let sent = false;
+    try {
+        const res = await fetch(`https://formsubmit.co/ajax/${KURUM.formEmail}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+                'Ad Soyad': name,
+                'Program': program,
+                'Telefon': phone,
+                'İletişim Tercihi': pref,
+                'Mesaj': note || '-',
+                'KVKK Onayı': 'Evet',
+                _subject: `Yeni Ön Kayıt: ${name} – ${program}`,
+                _template: 'table',
+                _captcha: 'false',
+                _honey: honey,
+            }),
+        });
+        const data = await res.json().catch(() => ({}));
+        sent = res.ok && String(data.success) !== 'false';
+    } catch (err) {
+        sent = false;
+    }
+
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = submitBtnHTML;
+
+    if (sent) {
+        $('#success-title').textContent = 'Başvurunuz Alındı!';
+        $('#success-detail').textContent =
+            `Sayın ${name}, "${program}" başvurunuz bize ulaştı. Eğitim koordinatörümüz ${phone} numarasından (${pref}) en kısa sürede dönüş yapacaktır.`;
+        leadForm.reset();
+    } else {
+        $('#success-title').textContent = 'Başvuru şu an iletilemedi';
+        $('#success-detail').textContent =
+            `Bağlantıda bir sorun oluştu. Bilgilerinizi aşağıdaki butonla WhatsApp'tan gönderebilir ya da bizi arayabilirsiniz.`;
+    }
     formSuccess.classList.remove('hidden');
     formSuccess.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    leadForm.reset();
 });
 
 /* ---------- 6. Sınav Geri Sayımı ---------- */

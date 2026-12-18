@@ -67,6 +67,6 @@ Ek kurulum gerekmez: `index.html` dosyasını tarayıcıda açın ya da VS Code'
 - [ ] **WhatsApp numarası**: Şu an sabit hat (`903122811005`). WhatsApp hattı bir cep numarasıysa `js/main.js` başındaki `KURUM.whatsapp` ile `index.html`'deki `wa.me/...` linklerini güncelleyin.
 - [ ] **Alan adı**: `index.html`, `robots.txt`, `sitemap.xml` içindeki `www.eryamanacilkurs.com` yer tutucudur.
 - [ ] **Paylaşım görseli**: `assets/img/og-image.png` (1200×630) ekleyin.
-- [ ] **Form gönderimi**: Form şu an bilgileri bir sunucuya göndermiyor; onay mesajı gösterip WhatsApp ile gönderme seçeneği sunuyor. Gerçek gönderim için örn. [Formspree](https://formspree.io): `<form id="lead-form" action="https://formspree.io/f/XXXX" method="POST">` ve `main.js`'teki `e.preventDefault()` kısmını buna göre düzenleyin.
+- [ ] **Form gönderimi**: Başvurular FormSubmit ile `acilkursinfo@gmail.com` adresine gelir (adres `js/main.js` başındaki `KURUM.formEmail`). Site yayındayken formu bir kez doldurun, gelen **Activate** e-postasındaki butona tıklayın; bundan sonra tüm başvurular gelir.
 - [ ] **KVKK metni**: Genel bir şablondur; kurum unvanıyla güncelleyip kontrol ettirin.
 - [ ] **Burs / kamp bilgileri**: Duyuru ve bursluluk bölümündeki kampanya metinlerini güncel kampanyaya göre düzenleyin.
